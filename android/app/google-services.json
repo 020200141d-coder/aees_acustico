@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1036601609633",
+    "project_id": "aees-acustico",
+    "storage_bucket": "aees-acustico.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036601609633:android:3a5da307efe0ca5c728fe0",
+        "android_client_info": {
+          "package_name": "com.example.aees_acustico"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOVjKcmqN068kBU8sbGpYtYn1rKqMlYHI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

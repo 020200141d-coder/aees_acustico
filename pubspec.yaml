@@ -1,0 +1,122 @@
+name: aees_acustico
+
+description: >
+  AeeS Acústico — Gestión de Rental de Equipos Audiovisuales
+  Soluciones Acústicas, Eléctricas y Electrónicas
+  SIS048 Desarrollo de Software II — Clean Architecture + Firebase + Riverpod
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ─────────────────────────────────────────────────────────────
+  # Inyección de Dependencias
+  # ─────────────────────────────────────────────────────────────
+  get_it: ^7.7.0
+
+  # ─────────────────────────────────────────────────────────────
+  # Gestión de Estado
+  # ─────────────────────────────────────────────────────────────
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # ─────────────────────────────────────────────────────────────
+  # Navegación
+  # ─────────────────────────────────────────────────────────────
+  go_router: ^13.2.0
+
+  # ─────────────────────────────────────────────────────────────
+  # Red / HTTP
+  # ─────────────────────────────────────────────────────────────
+  dio: ^5.4.3+1
+  connectivity_plus: ^6.0.3
+
+  # ─────────────────────────────────────────────────────────────
+  # Persistencia Local (Drift — mismo que el curso)
+  # ─────────────────────────────────────────────────────────────
+  sqflite: ^2.3.3+1
+  sqflite_common_ffi: ^2.3.4
+  path: ^1.9.0
+  drift: ^2.22.1
+  drift_flutter: ^0.2.4
+  sqlite3_flutter_libs: ^0.5.24
+  path_provider: ^2.1.4
+
+  # ─────────────────────────────────────────────────────────────
+  # Seguridad / Cifrado
+  # ─────────────────────────────────────────────────────────────
+  flutter_secure_storage: ^9.2.2
+  encrypt: ^5.0.3
+  crypto: ^3.0.3
+
+  # ─────────────────────────────────────────────────────────────
+  # Utilidades
+  # ─────────────────────────────────────────────────────────────
+  equatable: ^2.0.5
+  dartz: ^0.10.1
+  intl: ^0.19.0
+  uuid: ^4.3.3
+
+  # ─────────────────────────────────────────────────────────────
+  # Firebase
+  # ─────────────────────────────────────────────────────────────
+  firebase_core: ^3.15.2
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.6.12
+  firebase_storage: ^12.3.2
+  google_sign_in: ^6.2.1
+
+  # ─────────────────────────────────────────────────────────────
+  # UI / Imágenes
+  # ─────────────────────────────────────────────────────────────
+  cached_network_image: ^3.3.1
+  flutter_svg: ^2.0.10+1
+
+  # ─────────────────────────────────────────────────────────────
+  # Geolocalización y Mapas (Lab 17)
+  # ─────────────────────────────────────────────────────────────
+  geolocator: ^14.0.1
+  permission_handler: ^11.3.1
+  flutter_map: ^8.2.1
+  latlong2: ^0.9.1
+
+  # ─────────────────────────────────────────────────────────────
+  # Cámara y Biometría (Lab 18)
+  # ─────────────────────────────────────────────────────────────
+  image_picker: ^1.1.2
+  local_auth: ^2.3.0
+
+  # ─────────────────────────────────────────────────────────────
+  # IA Generativa — Gemini (guía siguiente)
+  # ─────────────────────────────────────────────────────────────
+  # google_generative_ai: ^0.4.3   ← descomentar cuando llegues a esa guía
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+  # Generación de código
+  riverpod_generator: ^2.4.0
+  build_runner: ^2.4.9
+
+  # Testing
+  mockito: ^5.4.4
+
+  # Drift
+  drift_dev: ^2.22.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/logo/
