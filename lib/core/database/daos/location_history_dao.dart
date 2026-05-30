@@ -5,7 +5,8 @@ class LocationHistoryDao {
   final AppDatabase db;
   LocationHistoryDao(this.db);
 
-  Future<List<LocationHistoryTableData>> getByReserva(String reservaId) =>
+  Future<List<LocationHistoryTableData>> getByReserva(
+      String reservaId) =>
       (db.select(db.locationHistoryTable)
             ..where((t) => t.reservaId.equals(reservaId)))
           .get();
@@ -21,6 +22,7 @@ class LocationHistoryDao {
               latitud:   lat,
               longitud:  lng,
               timestamp: DateTime.now().toIso8601String(),
+              tipo:      'entrega',
             ),
           );
 }
