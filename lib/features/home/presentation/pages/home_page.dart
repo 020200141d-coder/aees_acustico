@@ -97,33 +97,7 @@ class HomePage extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 0,
-        onTap: (i) {
-          const rutas = [
-            '/home', '/equipos', '/reservas',
-            '/ubicacion', '/login'
-          ];
-          context.go(rutas[i]);
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              label: 'Inicio'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.inventory_2_outlined),
-              label: 'Equipos'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.calendar_month_outlined),
-              label: 'Reservas'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.map_outlined),
-              label: 'Mapa'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              label: 'Cuenta'),
-        ],
-      ),
+      
     );
   }
 }

@@ -12,7 +12,20 @@
           "package_name": "com.example.aees_acustico"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1036601609633-rtn9m7eb73tdbk8okeg62njhdvhfbnas.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.aees_acustico",
+            "certificate_hash": "f26261f0746583a9af0a6cb5a88d7461a592e85f"
+          }
+        },
+        {
+          "client_id": "1036601609633-3kh77d6qsrjv10vb4ipfa84rjo14rq8h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCOVjKcmqN068kBU8sbGpYtYn1rKqMlYHI"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1036601609633-3kh77d6qsrjv10vb4ipfa84rjo14rq8h.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1036601609633-do0jii358f2die61t4hdsf4lt8q70m4t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.aeesAcustico"
+              }
+            }
+          ]
         }
       }
     }

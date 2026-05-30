@@ -1,10 +1,7 @@
-// ============================================================================
-//  lib/features/ubicacion/data/repositories/ubicacion_repository_impl.dart
-// ============================================================================
 import 'package:dartz/dartz.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../../core/error/failures.dart';
-import '../datasources/ubicacion_datasource.dart';
+import '../../data/datasources/ubicacion_datasource.dart';
 import '../../domain/repositories/ubicacion_repository.dart';
 
 class UbicacionRepositoryImpl implements UbicacionRepository {
@@ -26,7 +23,6 @@ class UbicacionRepositoryImpl implements UbicacionRepository {
 
   @override
   Future<Either<Failure, void>> registrarEntrega(
-      String reservaId, double lat, double lng) async {
-    return const Right(null);
-  }
+      String reservaId, double lat, double lng) async =>
+      const Right(null);
 }

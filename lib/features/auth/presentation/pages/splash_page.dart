@@ -18,21 +18,9 @@ class SplashPage extends ConsumerWidget {
                   horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('AeeS',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(
-                                  color: AppTheme.primaryColor)),
-                      Text('ACÚSTICO',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(letterSpacing: 2)),
-                    ],
+                  Image.asset(
+                    'assets/logo/aeess.jpg',
+                    height: 55,
                   ),
                   const Spacer(),
                   OutlinedButton.icon(
@@ -279,7 +267,7 @@ class _OfertaCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Row(children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                       radius: 4,
                       backgroundColor:
                           AppTheme.successColor),
