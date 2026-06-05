@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,146 +17,143 @@ import '../../features/ubicacion/presentation/pages/ubicacion_page.dart';
 import '../../features/camara/presentation/pages/camara_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../providers/firebase_providers.dart';
-import '../theme/app_theme.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
-final _shellKey     = GlobalKey<NavigatorState>();
+final _shellKey    = GlobalKey<NavigatorState>();
 
 GoRouter createAppRouter(ProviderContainer container) {
   return GoRouter(
     navigatorKey:    navigatorKey,
     initialLocation: '/',
-    refreshListenable: _AuthChangeNotifier(container),
+
+    // Este es el mecanismo que detecta cambios de auth
+    // y vuelve a evaluar el redirect
+    refreshListenable: _FirebaseAuthNotifier(),
 
     redirect: (context, state) {
-      final authAsync = container.read(authStateProvider);
-      final isLoading = authAsync.isLoading;
-      final isAuth    = container.read(isAuthenticatedProvider);
-      final location  = state.matchedLocation;
-      final rutasLibres = ['/', '/login', '/combos', '/equipos'];
-      final esLibre = rutasLibres.any((r) => location.startsWith(r));
-      if (isLoading) return null;
-      if (!isAuth && !esLibre) return '/login';
-      if (isAuth && location == '/login') return '/home';
+      // Leer el usuario directamente de Firebase
+      final user     = FirebaseAuth.instance.currentUser;
+      final isAuth   = user != null;
+      final location = state.matchedLocation;
+
+      // Rutas que no necesitan login
+      final esPublica =
+          location == '/' ||
+          location == '/login' ||
+          location.startsWith('/equipos') ||
+          location.startsWith('/combos');
+
+      // No autenticado intentando ruta protegida → login
+      if (!isAuth && !esPublica) return '/login';
+
+      // Autenticado en login o splash → home
+      if (isAuth && (location == '/login' || location == '/')) {
+        return '/home';
+      }
+
       return null;
     },
 
     routes: [
-      // ── Rutas SIN shell (sin bottom nav)
+      // ── PÚBLICAS ──────────────────────────────────────────
       GoRoute(
         path: '/',
-        name: 'splash',
-        builder: (context, state) => const SplashPage(),
+        builder: (_, __) => const SplashPage(),
       ),
       GoRoute(
         path: '/login',
-        name: 'login',
-        builder: (context, state) => const LoginPage(),
+        builder: (_, __) => const LoginPage(),
       ),
       GoRoute(
         path: '/equipos',
-        name: 'equipos',
-        builder: (context, state) => const EquiposPage(),
+        builder: (_, __) => const EquiposPage(),
         routes: [
           GoRoute(
             path: ':id',
-            name: 'equipo-detail',
-            builder: (context, state) => EquipoDetailPage(
-              equipoId: state.pathParameters['id'] ?? '',
-            ),
+            builder: (_, state) => EquipoDetailPage(
+              equipoId: state.pathParameters['id'] ?? ''),
           ),
         ],
       ),
       GoRoute(
         path: '/combos',
-        name: 'combos',
-        builder: (context, state) => const CombosPage(),
+        builder: (_, __) => const CombosPage(),
         routes: [
           GoRoute(
             path: ':id',
-            name: 'combo-detail',
-            builder: (context, state) => ComboDetailPage(
-              comboId: state.pathParameters['id'] ?? '',
-            ),
+            builder: (_, state) => ComboDetailPage(
+              comboId: state.pathParameters['id'] ?? ''),
           ),
         ],
       ),
+
+      // ── SIN SHELL ─────────────────────────────────────────
       GoRoute(
         path: '/camara',
-        name: 'camara',
-        builder: (context, state) => CamaraPage(
+        builder: (_, state) => CamaraPage(
           equipoId: state.uri.queryParameters['equipoId'],
           tipoFoto: state.uri.queryParameters['tipo'] ?? 'catalogo',
         ),
       ),
       GoRoute(
         path: '/reservas/nueva',
-        name: 'nueva-reserva',
-        builder: (context, state) => NuevaReservaPage(
+        builder: (_, state) => NuevaReservaPage(
           equipoId: state.uri.queryParameters['equipoId'],
           comboId:  state.uri.queryParameters['comboId'],
         ),
       ),
       GoRoute(
         path: '/clientes/:id',
-        name: 'cliente-detail',
-        builder: (context, state) => ClienteDetailPage(
-          clienteId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (_, state) => ClienteDetailPage(
+          clienteId: state.pathParameters['id'] ?? ''),
       ),
 
-      // ── Shell con bottom nav (páginas principales)
+      // ── CON SHELL (bottom nav) ────────────────────────────
       ShellRoute(
         navigatorKey: _shellKey,
-        builder: (context, state, child) =>
-            _MainShell(child: child, location: state.matchedLocation),
+        builder: (_, state, child) => _Shell(
+          child:    child,
+          location: state.matchedLocation,
+        ),
         routes: [
           GoRoute(
             path: '/home',
-            name: 'home',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: HomePage(),
-            ),
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: HomePage()),
           ),
           GoRoute(
             path: '/reservas',
-            name: 'reservas',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: ReservasPage(),
-            ),
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: ReservasPage()),
           ),
           GoRoute(
             path: '/clientes',
-            name: 'clientes',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: ClientesPage(),
-            ),
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: ClientesPage()),
           ),
           GoRoute(
             path: '/ubicacion',
-            name: 'ubicacion',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: UbicacionPage(),
-            ),
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: UbicacionPage()),
           ),
         ],
       ),
     ],
 
-    errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('Página no encontrada')),
-      body: Center(child: Text('Ruta: ${state.uri}')),
+    errorBuilder: (_, state) => Scaffold(
+      appBar: AppBar(title: const Text('Ruta no encontrada')),
+      body: Center(child: Text('${state.uri}')),
     ),
   );
 }
 
-// ── Shell widget con bottom nav ──────────────────────────────────────────────
-class _MainShell extends StatelessWidget {
+// ── Shell con bottom nav ─────────────────────────────────────────────────────
+class _Shell extends StatelessWidget {
   final Widget child;
   final String location;
-  const _MainShell({required this.child, required this.location});
+  const _Shell({required this.child, required this.location});
 
-  int get _currentIndex {
+  int get _index {
     if (location.startsWith('/home'))      return 0;
     if (location.startsWith('/reservas'))  return 1;
     if (location.startsWith('/clientes'))  return 2;
@@ -168,16 +166,19 @@ class _MainShell extends StatelessWidget {
     return Scaffold(
       body: child,
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
+        currentIndex: _index,
         onTap: (i) {
-          const rutas = ['/home', '/reservas', '/clientes', '/ubicacion'];
+          const rutas = [
+            '/home', '/reservas', '/clientes', '/ubicacion',
+          ];
           context.go(rutas[i]);
         },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined), label: 'Inicio'),
           BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined), label: 'Reservas'),
+            icon: Icon(Icons.calendar_month_outlined),
+            label: 'Reservas'),
           BottomNavigationBarItem(
             icon: Icon(Icons.people_outline), label: 'Clientes'),
           BottomNavigationBarItem(
@@ -188,8 +189,12 @@ class _MainShell extends StatelessWidget {
   }
 }
 
-class _AuthChangeNotifier extends ChangeNotifier {
-  _AuthChangeNotifier(ProviderContainer container) {
-    container.listen(authStateProvider, (_, __) => notifyListeners());
+// ── Notifier que escucha Firebase Auth y avisa al router ─────────────────────
+class _FirebaseAuthNotifier extends ChangeNotifier {
+  _FirebaseAuthNotifier() {
+    // Cada vez que Firebase cambia el usuario, notificamos al router
+    FirebaseAuth.instance.authStateChanges().listen((_) {
+      notifyListeners();
+    });
   }
 }

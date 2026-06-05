@@ -1,18 +1,23 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final firebaseAuthProvider = Provider<FirebaseAuth>(
-  (ref) => FirebaseAuth.instance,
-);
+// Stream del estado de autenticación
+final authStateProvider = StreamProvider<User?>((ref) {
+  return FirebaseAuth.instance.authStateChanges();
+});
 
-final authStateProvider = StreamProvider<User?>(
-  (ref) => ref.watch(firebaseAuthProvider).authStateChanges(),
-);
-
+// Booleano simple — ¿está autenticado?
 final isAuthenticatedProvider = Provider<bool>((ref) {
-  final authState = ref.watch(authStateProvider);
-  return authState.maybeWhen(
+  return ref.watch(authStateProvider).maybeWhen(
     data: (user) => user != null,
     orElse: () => false,
+  );
+});
+
+// Usuario actual
+final currentUserProvider = Provider<User?>((ref) {
+  return ref.watch(authStateProvider).maybeWhen(
+    data: (user) => user,
+    orElse: () => null,
   );
 });

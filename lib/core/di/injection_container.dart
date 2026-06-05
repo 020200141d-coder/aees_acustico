@@ -9,7 +9,6 @@ import '../security/secure_storage_service.dart';
 import '../database/daos/sync_queue_dao.dart';
 import '../database/daos/location_history_dao.dart';
 import '../sync/sync_service.dart';
-import '../providers/firebase_providers.dart';
 
 // EQUIPOS
 import '../../features/equipos/data/datasources/equipo_remote_datasource.dart';

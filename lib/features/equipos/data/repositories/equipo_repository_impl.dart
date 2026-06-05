@@ -19,7 +19,7 @@ class EquipoRepositoryImpl implements EquipoRepository {
 
   @override
   Future<Either<Failure, Equipo>> getEquipoDetail(String id) async =>
-      Left(ServerFailure(message: 'No implementado'));
+      const Left(ServerFailure(message: 'No implementado'));
 
   @override
   Future<Either<Failure, List<Equipo>>> searchEquipos(String query) async =>

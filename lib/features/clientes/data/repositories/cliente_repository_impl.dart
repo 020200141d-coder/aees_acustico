@@ -21,7 +21,7 @@ class ClienteRepositoryImpl implements ClienteRepository {
 
   @override
   Future<Either<Failure, Cliente>> getClienteDetail(String id) async =>
-      Left(ServerFailure(message: 'No implementado'));
+      const Left(ServerFailure(message: 'No implementado'));
 
   @override
   Future<Either<Failure, Cliente>> crearCliente(Cliente c) async =>

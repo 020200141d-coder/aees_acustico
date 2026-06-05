@@ -14,7 +14,7 @@ class CamaraRepositoryImpl implements CamaraRepository {
   Future<Either<Failure, String>> tomarFoto() async {
     try {
       final file = await _ds.tomarFoto();
-      if (file == null) return Left(CameraFailure(message: 'Cancelado'));
+      if (file == null) return const Left(CameraFailure(message: 'Cancelado'));
       return Right(file.path);
     } catch (e) {
       return Left(CameraFailure(message: e.toString()));
@@ -25,7 +25,7 @@ class CamaraRepositoryImpl implements CamaraRepository {
   Future<Either<Failure, String>> elegirDeGaleria() async {
     try {
       final file = await _ds.elegirDeGaleria();
-      if (file == null) return Left(CameraFailure(message: 'Cancelado'));
+      if (file == null) return const Left(CameraFailure(message: 'Cancelado'));
       return Right(file.path);
     } catch (e) {
       return Left(CameraFailure(message: e.toString()));

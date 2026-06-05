@@ -1,6 +1,4 @@
-// ============================================================================
-//  lib/features/reservas/presentation/pages/reservas_page.dart
-// ============================================================================
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -17,112 +15,212 @@ class ReservasPage extends StatelessWidget {
         onPressed: () => context.go('/reservas/nueva'),
         backgroundColor: AppTheme.primaryColor,
         icon: const Icon(Icons.add, color: AppTheme.bgDark),
-        label: const Text('Nueva',
-            style: TextStyle(color: AppTheme.bgDark)),
+        label: const Text('Nueva reserva',
+            style: TextStyle(
+                color: AppTheme.bgDark,
+                fontWeight: FontWeight.w600)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: const [
-          _ReservaCard(
-            cliente: 'Juan Pérez',
-            equipo: 'Combo Fiesta Grande',
-            fechaInicio: '23 may',
-            fechaFin: '25 may',
-            total: 1840,
-            estado: 'Activa',
-          ),
-          _ReservaCard(
-            cliente: 'María García',
-            equipo: 'Kit Microfonía x3',
-            fechaInicio: '27 may',
-            fechaFin: '28 may',
-            total: 150,
-            estado: 'Pendiente',
-          ),
-          _ReservaCard(
-            cliente: 'Carlos López',
-            equipo: 'Generador 5KVA',
-            fechaInicio: '20 may',
-            fechaFin: '22 may',
-            total: 300,
-            estado: 'Devuelta',
-          ),
-        ],
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('reservas')
+            .orderBy('creadoEn', descending: true)
+            .snapshots(),
+        builder: (context, snap) {
+          if (snap.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final docs = snap.data?.docs ?? [];
+          if (docs.isEmpty) {
+            return Center(child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.calendar_month_outlined,
+                    size: 64, color: AppTheme.textSecondary),
+                const SizedBox(height: 12),
+                const Text('Sin reservas registradas',
+                    style: TextStyle(
+                        color: AppTheme.textSecondary)),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () => context.go('/reservas/nueva'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nueva reserva'),
+                ),
+              ],
+            ));
+          }
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: docs.length,
+            itemBuilder: (ctx, i) {
+              final d = docs[i].data() as Map<String, dynamic>;
+              final id     = docs[i].id;
+              final estado = d['estado'] ?? 'pendiente';
+              final total  = d['total'];
+              final totalD = total is int
+                  ? total.toDouble()
+                  : total is double
+                      ? total
+                      : double.tryParse('$total') ?? 0.0;
+
+              Color estadoColor;
+              switch (estado) {
+                case 'confirmada': estadoColor = AppTheme.successColor; break;
+                case 'activa':     estadoColor = const Color(0xFF5B9CF5); break;
+                case 'devuelta':   estadoColor = AppTheme.textSecondary; break;
+                case 'cancelada':  estadoColor = AppTheme.errorColor; break;
+                default:           estadoColor = AppTheme.warningColor;
+              }
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              d['clienteNombre'] ?? 'Cliente',
+                              style: Theme.of(ctx)
+                                  .textTheme.titleMedium,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: estadoColor.withOpacity(0.15),
+                              borderRadius:
+                                  BorderRadius.circular(20),
+                              border: Border.all(
+                                  color: estadoColor.withOpacity(0.4)),
+                            ),
+                            child: Text(
+                              estado.toUpperCase(),
+                              style: TextStyle(
+                                  color: estadoColor,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        d['equipoNombre'] != null &&
+                                d['equipoNombre'].isNotEmpty
+                            ? d['equipoNombre']
+                            : d['comboId'] != null &&
+                                    d['comboId'].isNotEmpty
+                                ? 'Combo: ${d['comboId']}'
+                                : 'Sin equipo',
+                        style: Theme.of(ctx).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(children: [
+                            const Icon(Icons.calendar_today,
+                                size: 12,
+                                color: AppTheme.textSecondary),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${_fecha(d['fechaInicio'])} → ${_fecha(d['fechaFin'])}',
+                              style: Theme.of(ctx)
+                                  .textTheme.bodySmall,
+                            ),
+                          ]),
+                          Text(
+                            'S/.${totalD.toStringAsFixed(0)}',
+                            style: const TextStyle(
+                              color: AppTheme.primaryColor,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      // Botones de estado
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(children: [
+                          _BtnEstado('Confirmar',
+                              AppTheme.successColor,
+                              () => _cambiarEstado(id, 'confirmada')),
+                          const SizedBox(width: 6),
+                          _BtnEstado('Activa',
+                              const Color(0xFF5B9CF5),
+                              () => _cambiarEstado(id, 'activa')),
+                          const SizedBox(width: 6),
+                          _BtnEstado('Devuelta',
+                              AppTheme.textSecondary,
+                              () => _cambiarEstado(id, 'devuelta')),
+                          const SizedBox(width: 6),
+                          _BtnEstado('Cancelar',
+                              AppTheme.errorColor,
+                              () => _cambiarEstado(id, 'cancelada')),
+                        ]),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
+
+  String _fecha(dynamic iso) {
+    if (iso == null) return '-';
+    try {
+      final d = DateTime.parse(iso.toString());
+      return '${d.day}/${d.month}/${d.year}';
+    } catch (_) { return '-'; }
+  }
+
+  Future<void> _cambiarEstado(String id, String estado) async {
+    await FirebaseFirestore.instance
+        .collection('reservas')
+        .doc(id)
+        .update({'estado': estado});
+  }
 }
 
-class _ReservaCard extends StatelessWidget {
-  final String cliente, equipo, fechaInicio, fechaFin, estado;
-  final double total;
-
-  const _ReservaCard({
-    required this.cliente,
-    required this.equipo,
-    required this.fechaInicio,
-    required this.fechaFin,
-    required this.total,
-    required this.estado,
-  });
-
-  Color get _estadoColor {
-    switch (estado) {
-      case 'Activa':    return AppTheme.successColor;
-      case 'Pendiente': return AppTheme.warningColor;
-      case 'Devuelta':  return AppTheme.textSecondary;
-      default:          return AppTheme.errorColor;
-    }
-  }
+class _BtnEstado extends StatelessWidget {
+  final String label;
+  final Color  color;
+  final VoidCallback onTap;
+  const _BtnEstado(this.label, this.color, this.onTap);
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(cliente,
-                    style: Theme.of(context).textTheme.titleMedium),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: _estadoColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: _estadoColor.withOpacity(0.4)),
-                  ),
-                  child: Text(estado,
-                      style: TextStyle(
-                          color: _estadoColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(equipo,
-                style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('$fechaInicio → $fechaFin',
-                    style: Theme.of(context).textTheme.bodySmall),
-                Text('S/.${total.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                        color: AppTheme.primaryColor,
-                        fontWeight: FontWeight.w600)),
-              ],
-            ),
-          ],
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+              color: color.withOpacity(0.4), width: 0.5),
         ),
+        child: Text(label,
+            style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w500)),
       ),
     );
   }
