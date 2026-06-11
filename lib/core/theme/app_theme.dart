@@ -156,6 +156,27 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         ),
 
+        // Navigation Bar (Material 3)
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: bgCard,
+          indicatorColor: primaryColor.withOpacity(0.18),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const TextStyle(
+                  color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600);
+            }
+            return const TextStyle(color: textSecondary, fontSize: 11);
+          }),
+          iconTheme: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return const IconThemeData(color: primaryColor, size: 24);
+            }
+            return const IconThemeData(color: textSecondary, size: 22);
+          }),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
+
         // Divider
         dividerTheme: const DividerThemeData(
           color:     borderColor,

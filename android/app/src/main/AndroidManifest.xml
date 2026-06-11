@@ -49,5 +49,15 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Android 11+ requiere declarar los paquetes que la app puede ver.
+             Sin esto, canLaunchUrl('https://wa.me/...') devuelve false
+             y WhatsApp nunca se abre. -->
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <!-- url_launcher necesita declarar que puede abrir URL genéricas -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 </manifest>

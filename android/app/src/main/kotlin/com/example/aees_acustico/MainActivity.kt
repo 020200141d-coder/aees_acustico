@@ -1,5 +1,7 @@
 package com.example.aees_acustico
 
-import io.flutter.embedding.android.FlutterActivity
+// FlutterFragmentActivity requerido por local_auth para biometría.
+// FlutterActivity no expone el Fragment back-stack que el plugin necesita.
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterFragmentActivity()

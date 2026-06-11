@@ -176,16 +176,16 @@ class ComboDetailPage extends StatelessWidget {
                   color: AppTheme.primaryColor),
                 const SizedBox(width: 8),
                 if (tecnico)
-                  _StatBadge(
+                  const _StatBadge(
                     icono: Icons.person,
                     label: 'Técnico incluido',
                     color: AppTheme.successColor),
                 const SizedBox(width: 8),
                 if (generador)
-                  _StatBadge(
+                  const _StatBadge(
                     icono: Icons.bolt,
                     label: 'Generador incluido',
-                    color: const Color(0xFF5B9CF5)),
+                    color: Color(0xFF5B9CF5)),
               ]),
             ),
 

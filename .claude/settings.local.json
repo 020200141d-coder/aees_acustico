@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\andina\\\\ds2\\\\unidad2\\\\aees_acustico\\\\assets\" -Recurse)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Sort-Object)",
+      "WebSearch",
+      "Bash(flutter analyze *)"
+    ]
+  }
+}
